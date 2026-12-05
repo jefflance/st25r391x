@@ -22,6 +22,8 @@ ifeq ($(wildcard /boot/firmware/config.txt),)
 else
     BOOT_CONFIG := /boot/firmware/config.txt
 endif
+# Overlays go to the firmware partition, next to config.txt.
+OVERLAYS_DIR := $(dir $(BOOT_CONFIG))overlays
 
 CFLAGS_st25r391x.o += -std=gnu11 -Wno-vla
 CFLAGS_st25r391x_i2c.o += -std=gnu11 -Wno-vla
@@ -44,7 +46,7 @@ install: st25r391x.ko st25r391x.dtbo
 	install -o root -m 755 -d /lib/modules/$(KERNELRELEASE)/kernel/input/misc/
 	install -o root -m 644 st25r391x.ko /lib/modules/$(KERNELRELEASE)/kernel/input/misc/
 	depmod -a $(KERNELRELEASE)
-	install -o root -m 644 st25r391x.dtbo /boot/overlays/
+	install -o root -m 644 st25r391x.dtbo $(OVERLAYS_DIR)/
 	sed $(BOOT_CONFIG) -i -e "s/^#dtparam=i2c_arm=on/dtparam=i2c_arm=on/"
 	grep -q -E "^dtparam=i2c_arm=on" $(BOOT_CONFIG) || printf "dtparam=i2c_arm=on\n" >> $(BOOT_CONFIG)
 	sed $(BOOT_CONFIG) -i -e "s/^#dtoverlay=st25r391x/dtoverlay=st25r391x/"
